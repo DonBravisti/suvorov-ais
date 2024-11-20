@@ -1,6 +1,12 @@
 <?php
 
+use App\Http\Controllers\SectionController;
+use App\Http\Controllers\SectionScheduleController;
+use App\Http\Controllers\SectionStudentController;
+use App\Http\Controllers\SectionTypeController;
+use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -16,3 +22,12 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::resource('sections', SectionController::class);
+Route::resource('section-students', SectionStudentController::class);
+Route::resource('students', StudentController::class);
+Route::resource('section-schedule', SectionScheduleController::class);
+
+
+//Route::resource('section-types', SectionTypeController::class);
+
