@@ -11,7 +11,7 @@
             <table class="table table-striped">
                 <thead>
                     <tr>
-                        <th>ID</th>
+                        <th>№</th>
                         <th>Название секции</th>
                         <th>Описание</th>
                         <th>Тип секции</th>
@@ -19,9 +19,9 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($sections as $section)
+                    @foreach ($sections as $index => $section)
                         <tr>
-                            <td class="id-column">{{ $section->id }}</td>
+                            <td class="id-column">{{ $index + 1 }}</td>
                             <td>{{ $section->name }}</td>
                             <td class="description-column">{{ $section->description }}</td>
                             <td>{{ $section->sectionType->name ?? 'Не указан' }}</td>

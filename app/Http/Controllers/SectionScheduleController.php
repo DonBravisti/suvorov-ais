@@ -11,7 +11,9 @@ class SectionScheduleController extends Controller
     public function index()
     {
         $schedules = SectionSchedule::with('section')->get();
-        return view('section_schedule.index', compact('schedules'));
+        $sectionsWithoutScheduleCount = Section::doesntHave('schedules')->count();
+
+        return view('section_schedule.index', compact('schedules', 'sectionsWithoutScheduleCount'));
     }
 
     public function create()
@@ -56,5 +58,13 @@ class SectionScheduleController extends Controller
     {
         $sectionSchedule->delete();
         return redirect()->route('section-schedule.index')->with('success', 'Расписание успешно удалено');
+    }
+
+    public function sectionsWithoutSchedule()
+    {
+        // Получаем секции, у которых нет расписания
+        $sectionsWithoutSchedule = Section::doesntHave('schedules')->get();
+
+        return view('section_schedule.missing', compact('sectionsWithoutSchedule'));
     }
 }

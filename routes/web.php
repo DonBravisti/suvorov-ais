@@ -26,8 +26,11 @@ Route::get('/', function () {
 Route::resource('sections', SectionController::class);
 Route::resource('section-students', SectionStudentController::class);
 Route::resource('students', StudentController::class);
+
+Route::get('section-schedule/missing', [SectionScheduleController::class, 'sectionsWithoutSchedule'])
+    ->name('section-schedule.missing');
 Route::resource('section-schedule', SectionScheduleController::class);
 
 
-//Route::resource('section-types', SectionTypeController::class);
 
+//Route::resource('section-types', SectionTypeController::class);

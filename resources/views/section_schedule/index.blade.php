@@ -3,11 +3,20 @@
 @section('content')
     <div class="container">
         <h2>Расписание секций</h2>
+
+        <!-- Уведомление о секциях без расписания -->
+        @if ($sectionsWithoutScheduleCount > 0)
+            <div class="alert alert-warning">
+                Есть секции без расписания!
+                <a href="{{ route('section-schedule.missing') }}" class="alert-link">Посмотреть</a>
+            </div>
+        @endif
+
         <a href="{{ route('section-schedule.create') }}" class="btn btn-primary">Добавить расписание</a>
         <table class="table table-striped mt-3">
             <thead>
                 <tr>
-                    <th>ID</th>
+                    <th>№</th>
                     <th>Секция</th>
                     <th>День недели</th>
                     <th>Время начала</th>
@@ -16,11 +25,11 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($schedules as $schedule)
+                @foreach ($schedules as $index => $schedule)
                     <tr>
-                        <td>{{ $schedule->id }}</td>
+                        <td>{{ $index + 1 }}</td>
                         <td>{{ $schedule->section->name }}</td>
-                        <td>{{ $schedule->day_of_week }}</td>
+                        <td>{{ $schedule->day_of_week_text }}</td>
                         <td>{{ $schedule->start_time }}</td>
                         <td>{{ $schedule->end_time }}</td>
                         <td>
@@ -30,7 +39,8 @@
                                 class="d-inline">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                                <button type="submit" class="btn btn-danger btn-sm"
+                                    onclick="return confirm('Вы уверены?')">Удалить</button>
                             </form>
                         </td>
                     </tr>

@@ -10,7 +10,7 @@
         <table class="table table-striped">
             <thead>
                 <tr>
-                    <th>ID</th>
+                    <th>№</th>
                     <th>Фамилия</th>
                     <th>Имя</th>
                     <th>Отчество</th>
@@ -19,9 +19,9 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($students as $student)
+                @foreach ($students as $index => $student)
                     <tr>
-                        <td>{{ $student->id }}</td>
+                        <td>{{ $index + 1 }}</td>
                         <td>{{ $student->surname }}</td>
                         <td>{{ $student->name }}</td>
                         <td>{{ $student->patronymic }}</td>
