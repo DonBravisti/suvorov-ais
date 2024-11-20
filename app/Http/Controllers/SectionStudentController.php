@@ -31,7 +31,9 @@ class SectionStudentController extends Controller
         // Проверяем расписание для исключения пересечений
         $conflict = $this->checkScheduleConflict($studentId, $section->id);
         if ($conflict) {
-            return redirect()->back()->withErrors(['message' => 'Пересечение по времени с другой секцией!']);
+            return redirect()->back()
+                ->withInput() // Сохраняем введённые данные
+                ->withErrors(['message' => 'Пересечение по времени с другой секцией. Проверьте расписание и попробуйте снова.']);
         }
 
         // Если пересечений нет, создаем запись
@@ -40,8 +42,10 @@ class SectionStudentController extends Controller
             'section_id' => $section->id,
         ]);
 
-        return redirect()->route('section-students.create')->with('success', 'Суворовец успешно записан на секцию.');
+        return redirect()->route('section-students.create')
+            ->with('success', 'Суворовец успешно записан на секцию.');
     }
+
 
     private function checkScheduleConflict($studentId, $sectionId)
     {

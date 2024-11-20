@@ -8,7 +8,7 @@
         @if ($sections->isEmpty())
             <p>Секции отсутствуют.</p>
         @else
-            <table class="table">
+            <table class="table table-striped">
                 <thead>
                     <tr>
                         <th>ID</th>

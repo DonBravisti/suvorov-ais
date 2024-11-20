@@ -4,7 +4,7 @@
     <div class="container">
         <h2>Расписание секций</h2>
         <a href="{{ route('section-schedule.create') }}" class="btn btn-primary">Добавить расписание</a>
-        <table class="table mt-3">
+        <table class="table table-striped mt-3">
             <thead>
                 <tr>
                     <th>ID</th>
