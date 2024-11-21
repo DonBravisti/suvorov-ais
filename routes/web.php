@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SectionAnalyticsController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\SectionScheduleController;
 use App\Http\Controllers\SectionStudentController;
@@ -32,7 +33,7 @@ Route::get('section-schedule/missing', [SectionScheduleController::class, 'secti
 Route::get('/section-schedule/create/{section?}', [SectionScheduleController::class, 'create'])->name('section-schedule.create');
 Route::resource('section-schedule', SectionScheduleController::class)->except(['create']);
 
-
+Route::get('/section-analytics', [SectionAnalyticsController::class, 'index'])->name('section-analytics.index');
 
 
 //Route::resource('section-types', SectionTypeController::class);

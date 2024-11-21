@@ -16,6 +16,7 @@
             <a href="{{ route('students.index') }}">Суворовцы</a> |
             <a href="{{ route('section-schedule.index') }}">Расписание секций</a> |
             <a href="{{ route('section-students.create') }}">Записать суворовца на секцию</a> |
+            <a href="{{ route('section-analytics.index') }}">Загруженность секций</a>
         </nav>
     </header>
 
