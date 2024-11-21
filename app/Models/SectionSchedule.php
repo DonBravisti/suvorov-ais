@@ -22,6 +22,19 @@ class SectionSchedule extends Model
         7 => 'Воскресенье',
     ];
 
+    public static function getDaysOfWeek(): array
+    {
+        return self::$daysOfWeek;
+    }
+
+    public function getDaysOfWeekAttribute()
+    {
+        return SectionSchedule::where('section_id', $this->section_id)
+            ->pluck('day_of_week')
+            ->toArray();
+    }
+
+
     public function getDayOfWeekTextAttribute()
     {
         return self::$daysOfWeek[$this->day_of_week] ?? 'Неизвестно';

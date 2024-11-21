@@ -12,7 +12,7 @@ class SectionStudentController extends Controller
 {
     public function create()
     {
-        $sections = Section::all();
+        $sections = Section::has('schedules')->get();
         $students = Student::all();
         return view('section_students.create', compact('sections', 'students'));
     }

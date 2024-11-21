@@ -10,54 +10,109 @@ class SectionScheduleController extends Controller
 {
     public function index()
     {
-        $schedules = SectionSchedule::with('section')->get();
+        $sectionsWithSchedules = Section::whereHas('schedules')->with('schedules')->get();
+
+        // Преобразуем данные: группируем расписание по секциям
+        $schedules = $sectionsWithSchedules->map(function ($section) {
+            $daysOfWeek = $section->schedules->pluck('day_of_week_text')->join(', ');
+            return [
+                'id' => $section->schedules->first()->id,
+                'name' => $section->name,
+                'days_of_week' => $daysOfWeek,
+                'start_time' => $section->schedules->first()->start_time ?? null,
+                'end_time' => $section->schedules->first()->end_time ?? null,
+            ];
+        });
+
         $sectionsWithoutScheduleCount = Section::doesntHave('schedules')->count();
 
-        return view('section_schedule.index', compact('schedules', 'sectionsWithoutScheduleCount'));
+        return view(
+            'section_schedule.index',
+            compact('schedules', 'sectionsWithoutScheduleCount')
+        );
     }
 
-    public function create()
+
+    public function create(Section $section = null)
     {
         $sections = Section::all();
-        return view('section_schedule.create', compact('sections'));
+        $daysOfWeek = SectionSchedule::getDaysOfWeek();
+        array_pop($daysOfWeek);
+        $selectedSection = $section;
+
+        return view('section_schedule.create', compact('sections', 'daysOfWeek', 'selectedSection'));
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
             'section_id' => 'required|exists:sections,id',
-            'day_of_week' => 'required|integer|min:1|max:7',
+            'days_of_week' => 'required|array|min:1',
+            'days_of_week.*' => 'integer|between:1,7',
             'start_time' => 'required|date_format:H:i',
             'end_time' => 'required|date_format:H:i|after:start_time',
         ]);
 
-        SectionSchedule::create($validated);
-        return redirect()->route('section-schedule.index')->with('success', 'Расписание успешно добавлено');
+        $sectionId = $request->section_id;
+        $startTime = $request->start_time;
+        $endTime = $request->end_time;
+
+        foreach ($request->days_of_week as $day) {
+            SectionSchedule::create([
+                'section_id' => $sectionId,
+                'day_of_week' => $day,
+                'start_time' => $startTime,
+                'end_time' => $endTime,
+            ]);
+        }
+
+        return redirect()->route('section-schedule.index')->with('success', 'Расписание успешно добавлено.');
     }
+
 
     public function edit(SectionSchedule $sectionSchedule)
     {
         $sections = Section::all();
-        return view('section_schedule.edit', compact('sectionSchedule', 'sections'));
+        $daysOfWeek = SectionSchedule::getDaysOfWeek();
+        array_pop($daysOfWeek);
+
+        return view('section_schedule.edit', compact('sectionSchedule', 'sections', 'daysOfWeek'));
     }
 
-    public function update(Request $request, SectionSchedule $sectionSchedule)
+    public function update(Request $request, $id)
     {
-        $validated = $request->validate([
+        $request->validate([
             'section_id' => 'required|exists:sections,id',
-            'day_of_week' => 'required|integer|min:1|max:7',
-            'start_time' => 'required|date_format:H:i',
-            'end_time' => 'required|date_format:H:i|after:start_time',
+            'days_of_week' => 'required|array',
+            'days_of_week.*' => 'integer|between:1,7',
+            'start_time' => 'required|',
+            'end_time' => 'required|after:start_time',
         ]);
 
-        $sectionSchedule->update($validated);
-        return redirect()->route('section-schedule.index')->with('success', 'Расписание успешно обновлено');
+        // Удаляем старое расписание и создаем новое для указанных дней недели
+        SectionSchedule::where('id', $id)->delete();
+
+        foreach ($request->days_of_week as $day) {
+            SectionSchedule::create([
+                'section_id' => $request->section_id,
+                'day_of_week' => $day,
+                'start_time' => $request->start_time,
+                'end_time' => $request->end_time,
+            ]);
+        }
+
+        return redirect()->route('section-schedule.index')
+            ->with('success', 'Расписание секции успешно обновлено.');
     }
 
-    public function destroy(SectionSchedule $sectionSchedule)
+
+    public function destroy($id)
     {
-        $sectionSchedule->delete();
-        return redirect()->route('section-schedule.index')->with('success', 'Расписание успешно удалено');
+        $schedule = SectionSchedule::findOrFail($id);
+        // Удаляем все расписания для этой секции
+        SectionSchedule::where('section_id', $schedule->section_id)->delete();
+
+        return redirect()->route('section-schedule.index')->with('success', 'Все расписания секции успешно удалены.');
     }
 
     public function sectionsWithoutSchedule()

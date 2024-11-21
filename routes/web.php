@@ -29,7 +29,9 @@ Route::resource('students', StudentController::class);
 
 Route::get('section-schedule/missing', [SectionScheduleController::class, 'sectionsWithoutSchedule'])
     ->name('section-schedule.missing');
-Route::resource('section-schedule', SectionScheduleController::class);
+Route::get('/section-schedule/create/{section?}', [SectionScheduleController::class, 'create'])->name('section-schedule.create');
+Route::resource('section-schedule', SectionScheduleController::class)->except(['create']);
+
 
 
 

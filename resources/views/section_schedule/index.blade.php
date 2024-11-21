@@ -18,7 +18,7 @@
                 <tr>
                     <th>№</th>
                     <th>Секция</th>
-                    <th>День недели</th>
+                    <th>Дни недели</th>
                     <th>Время начала</th>
                     <th>Время окончания</th>
                     <th>Действия</th>
@@ -28,14 +28,14 @@
                 @foreach ($schedules as $index => $schedule)
                     <tr>
                         <td>{{ $index + 1 }}</td>
-                        <td>{{ $schedule->section->name }}</td>
-                        <td>{{ $schedule->day_of_week_text }}</td>
-                        <td>{{ $schedule->start_time }}</td>
-                        <td>{{ $schedule->end_time }}</td>
+                        <td>{{ $schedule['name'] }}</td>
+                        <td>{{ $schedule['days_of_week'] }}</td>
+                        <td>{{ $schedule['start_time'] }}</td>
+                        <td>{{ $schedule['end_time'] }}</td>
                         <td>
-                            <a href="{{ route('section-schedule.edit', $schedule->id) }}"
+                            <a href="{{ route('section-schedule.edit', $schedule['id']) }}"
                                 class="btn btn-warning btn-sm">Редактировать</a>
-                            <form action="{{ route('section-schedule.destroy', $schedule->id) }}" method="POST"
+                            <form action="{{ route('section-schedule.destroy', $schedule['id']) }}" method="POST"
                                 class="d-inline">
                                 @csrf
                                 @method('DELETE')
