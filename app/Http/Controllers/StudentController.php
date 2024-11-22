@@ -80,10 +80,12 @@ class StudentController extends Controller
     public function destroy($id)
     {
         $student = Student::findOrFail($id);
+        $student->sections()->detach();
         $student->delete();
 
-        return redirect()->route('students.index')->with('success', 'Суворовец удален.');
+        return redirect()->route('students.index')->with('success', 'Суворовец успешно удален');
     }
+
 
     public function load(Student $student)
     {

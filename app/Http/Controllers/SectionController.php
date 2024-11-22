@@ -61,10 +61,15 @@ class SectionController extends Controller
         return redirect()->route('sections.index')->with('success', 'Секция обновлена успешно.');
     }
 
-    // Удаление секции
-    public function destroy(Section $section)
-    {
-        $section->delete();
-        return redirect()->route('sections.index')->with('success', 'Секция удалена.');
-    }
+    public function destroy($id)
+{
+    $section = Section::findOrFail($id);
+    $section->schedules()->delete();
+    $section->students()->detach();
+
+    $section->delete();
+
+    return redirect()->route('sections.index')->with('success', 'Секция успешно удалена');
+}
+
 }
