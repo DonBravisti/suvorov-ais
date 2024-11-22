@@ -24,9 +24,16 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::delete('section/{section}/students/{student}/withdraw', [SectionStudentController::class, 'withdraw'])
+    ->name('section-student.withdraw');
+
 Route::resource('sections', SectionController::class);
+
 Route::resource('section-students', SectionStudentController::class);
+
 Route::resource('students', StudentController::class);
+Route::get('students/{student}/load', [StudentController::class, 'load'])->name('students.load');
+
 
 Route::get('section-schedule/missing', [SectionScheduleController::class, 'sectionsWithoutSchedule'])
     ->name('section-schedule.missing');

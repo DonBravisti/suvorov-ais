@@ -70,10 +70,21 @@ class SectionStudentController extends Controller
                         ($newSlot->start_time <= $existingSlot->start_time && $newSlot->end_time >= $existingSlot->end_time)
                     )
                 ) {
-                    return true; // Найдено пересечение
+                    return true;
                 }
             }
         }
         return false;
+    }
+
+    public function withdraw(Request $request, $sectionId, $studentId)
+    {
+        $student = Student::findOrFail($studentId);
+        $student->sections()->detach($sectionId);
+
+        $redirectRoute = $request->input('redirect_to', route('sections.show', $sectionId));
+
+        return redirect($redirectRoute)
+            ->with('success', 'Суворовец успешно выписан из секции.');
     }
 }

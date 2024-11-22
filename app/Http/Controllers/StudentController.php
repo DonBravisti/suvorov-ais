@@ -5,27 +5,38 @@ namespace App\Http\Controllers;
 
 use App\Models\Student;
 use App\Models\ClassModel;
+use App\Models\SectionSchedule;
 use Illuminate\Http\Request;
 
 class StudentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // Получаем список всех суворовцев
-        $students = Student::with('class')->get();
-        return view('students.index', compact('students'));
+        $search = $request->input('search');
+        $query = Student::query();
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('surname', 'like', "%$search%")
+                    ->orWhere('name', 'like', "%$search%")
+                    ->orWhere('patronymic', 'like', "%$search%");
+            });
+        }
+
+        $students = $query->with('class')->get();
+
+        return view('students.index', compact('students', 'search'));
     }
+
 
     public function create()
     {
-        // Получаем список классов для выбора при создании нового суворовца
         $classes = ClassModel::all();
         return view('students.create', compact('classes'));
     }
 
     public function store(Request $request)
     {
-        // Валидация входящих данных
         $request->validate([
             'name' => 'required|string|max:255',
             'surname' => 'required|string|max:255',
@@ -33,7 +44,6 @@ class StudentController extends Controller
             'class_id' => 'required|exists:classes,id',
         ]);
 
-        // Создание нового суворовца
         Student::create($request->all());
 
         return redirect()->route('students.index')->with('success', 'Суворовец успешно добавлен.');
@@ -54,7 +64,6 @@ class StudentController extends Controller
 
     public function update(Request $request, $id)
     {
-        // Валидация данных
         $request->validate([
             'name' => 'required|string|max:255',
             'surname' => 'required|string|max:255',
@@ -62,7 +71,6 @@ class StudentController extends Controller
             'class_id' => 'required|exists:classes,id',
         ]);
 
-        // Обновление данных суворовца
         $student = Student::findOrFail($id);
         $student->update($request->all());
 
@@ -71,10 +79,59 @@ class StudentController extends Controller
 
     public function destroy($id)
     {
-        // Удаление суворовца
         $student = Student::findOrFail($id);
         $student->delete();
 
         return redirect()->route('students.index')->with('success', 'Суворовец удален.');
+    }
+
+    public function load(Student $student)
+    {
+        $sections = $student->sections()->with('schedules')->get();
+
+        // Группировка расписания по секциям
+        $groupedSections = $sections->map(function ($section) {
+            $groupedSchedules = $section->schedules
+                ->groupBy('day_of_week')
+                ->map(function ($daySchedules) {
+                    return $daySchedules->map(fn($schedule) => [
+                        'start_time' => $schedule->start_time,
+                        'end_time' => $schedule->end_time,
+                    ]);
+                });
+
+            return [
+                'id' => $section->id,
+                'name' => $section->name,
+                'schedules' => $groupedSchedules,
+            ];
+        });
+
+        $weekDays = SectionSchedule::getDaysOfWeek();
+        $weekSchedule = $this->analyzeStudentSchedule($sections);
+
+        return view('students.load', compact('student', 'groupedSections', 'weekSchedule', 'weekDays'));
+    }
+
+    private function analyzeStudentSchedule($sections)
+    {
+        $weekSchedule = [
+            1 => [],
+            2 => [],
+            3 => [],
+            4 => [],
+            5 => [],
+            6 => [],
+            7 => []
+        ];
+
+        foreach ($sections as $section) {
+            foreach ($section->schedules as $schedule) {
+                $day = $schedule->day_of_week;
+                $weekSchedule[$day][] = [$schedule->start_time, $schedule->end_time];
+            }
+        }
+
+        return $weekSchedule;
     }
 }
